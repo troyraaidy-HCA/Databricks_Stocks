@@ -1,0 +1,27 @@
+bundle:
+  name: stock-pipeline
+
+workspace:
+  host: https://your-workspace-url.cloud.databricks.com   # replace later with your real URL
+
+resources:
+  jobs:
+    daily_stock_pipeline:
+      name: Daily_Stock_Pipeline
+      tasks:
+        - task_key: ingest
+          notebook_task:
+            notebook_path: ./01_Daily_Ingestion.ipynb
+        - task_key: gold
+          depends_on:
+            - task_key: ingest
+          notebook_task:
+            notebook_path: ./02_Create_Tables_And_Features.ipynb
+        - task_key: fundamentals
+          depends_on:
+            - task_key: gold
+          notebook_task:
+            notebook_path: ./07_Fundamentals_Ingestion.ipynb
+      schedule:
+        quartz_cron_expression: "0 0 8 * * ?"
+        timezone_id: "America/New_York"
